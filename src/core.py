@@ -155,6 +155,7 @@ V3 = {
     "understand": "understood", "wake": "woken", "wear": "worn",
     "win": "won", "write": "written",
 }
+C_PAST = "#1565C0"   # Past Simple
 C_IRR = "#E08A2E"   # marker colour for irregular verbs
 
 
@@ -179,3 +180,27 @@ def irregular(v):
 
 
 IRREGULARS = [v[0] for v in VERBS if irregular(v)]
+
+
+PAST_T = ["yesterday", "last night", "two days ago", "last Monday",
+          "at 7 o'clock yesterday", "last weekend", "yesterday morning",
+          "last summer", "an hour ago", "last Friday"]
+
+
+def build_past(i, v):
+    """Past Simple: + / - / ?"""
+    verb, past, s_form, ru, obj, prep, prep_obj = v
+    sing = (i % 2 == 0)
+    subj, subj_l, p = ("She", "she", "her") if sing else ("They", "they", "their")
+    body = tail(obj, prep, prep_obj, PAST_T[i % len(PAST_T)], p)
+    if verb == "be":
+        was = "was" if sing else "were"
+        wasn = "wasn't" if sing else "weren't"
+        pos = "%s %s %s" % (subj, vp(C_PAST, was), body)
+        neg = "%s %s %s" % (subj, vp(C_PAST, wasn), body)
+        que = "%s %s %s?" % (vp(C_PAST, was.capitalize()), subj_l, body)
+    else:
+        pos = "%s %s %s" % (subj, vp(C_PAST, past), body)
+        neg = "%s %s %s" % (subj, vp(C_PAST, "didn't " + verb), body)
+        que = "%s %s %s %s?" % (vp(C_PAST, "Did"), subj_l, vp(C_PAST, verb), body)
+    return [mark("+") + pos + ".", mark("\u2013") + neg + ".", mark("?") + que]

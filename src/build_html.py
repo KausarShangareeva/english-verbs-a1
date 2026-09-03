@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import io, json
-from core import VERBS, build_rows, irregular
+from core import VERBS, build_rows, build_past, irregular
 
 def fix(t):
     for m in ("+", "\u2013", "?"):
@@ -12,10 +12,12 @@ def fix(t):
 cards = []
 for i, v in enumerate(VERBS):
     s, c = build_rows(i, v)
+    pa = build_past(i, v)
     irr = irregular(v)
     cards.append({"n": i + 1, "v": v[0], "ru": v[3],
                   "irr": ("%s · %s · %s" % (v[0], irr[0], irr[1])) if irr else "",
-                  "s": fix("<br>".join(s)), "c": fix("<br>".join(c))})
+                  "s": fix("<br>".join(s)), "c": fix("<br>".join(c)),
+                  "p": fix("<br>".join(pa))})
 
 DATA = json.dumps(cards, ensure_ascii=False)
 
@@ -24,7 +26,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>200 глаголов A1 — Present Simple &amp; Present Continuous</title>
+<title>200 глаголов A1 — Present Simple, Continuous, Past Simple</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231B7F3B%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2244%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Nunito%2CVerdana%2CArial%2Csans-serif%22%20font-size%3D%2231%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-1%22%3EA1%3C%2Ftext%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <meta name="theme-color" content="#1B7F3B">
@@ -32,7 +34,7 @@ HTML = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ps:#1B7F3B; --pc:#7B1FA2; --prep:#D32F2F; --time:#00838F;
+  --ps:#1B7F3B; --pc:#7B1FA2; --past:#1565C0; --prep:#D32F2F; --time:#00838F;
   --ink:#2E3B40; --grey:#9E9E9E; --line:#E4E9EB;
   --bg:#FBF9F6; --card:#FFFFFF; --mint:#EAF4EE;
 }
@@ -69,7 +71,7 @@ main{max-width:1200px;margin:12px auto 40px;padding:0 12px}
 .ltr{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;
   color:#78909C;margin:10px 0 4px 4px;letter-spacing:1px}
 .legend{font-size:10.5px;color:var(--grey);margin:0 0 8px;text-align:center}
-.row{display:grid;grid-template-columns:26px 122px 1fr 1fr;gap:10px;
+.row{display:grid;grid-template-columns:26px 118px 1fr 1fr 1fr;gap:10px;
   background:var(--card);border:1px solid var(--line);border-radius:9px;
   padding:6px 10px;margin-bottom:5px;align-items:start}
 .row.done{background:var(--mint);border-color:#CFE4D8}
@@ -85,7 +87,7 @@ main{max-width:1200px;margin:12px auto 40px;padding:0 12px}
 .mk{color:#BDBDBD;font-weight:700;font-size:10px;margin-right:4px}
 .tag{font-size:8.5px;letter-spacing:.5px;font-weight:700;display:block;
   margin-bottom:1px;text-transform:uppercase}
-.tag.s{color:var(--ps)} .tag.c{color:var(--pc)}
+.tag.s{color:var(--ps)} .tag.c{color:var(--pc)} .tag.p{color:var(--past)}
 @media(max-width:820px){
   .row{grid-template-columns:30px 1fr;gap:8px}
   .row>div.exwrap{grid-column:2}
@@ -94,8 +96,8 @@ main{max-width:1200px;margin:12px auto 40px;padding:0 12px}
 </head>
 <body>
 <header>
-  <h1>200 глаголов A1 — Present Simple &amp; Present Continuous</h1>
-  <div class="sub">Отмечай галочкой глагол, который знаешь во всех шести формах</div>
+  <h1>200 глаголов A1 — Present Simple · Present Continuous · Past Simple</h1>
+  <div class="sub">Отмечай галочкой глагол, который знаешь во всех девяти формах</div>
   <div class="hwrap">
     <div>
       <div class="ring">
@@ -130,6 +132,7 @@ main{max-width:1200px;margin:12px auto 40px;padding:0 12px}
   <div class="legend">
     <b style="color:var(--ps)">Present Simple</b> &nbsp;|&nbsp;
     <b style="color:var(--pc)">Present Continuous</b> &nbsp;|&nbsp;
+    <b style="color:var(--past)">Past Simple</b> &nbsp;|&nbsp;
     <b style="color:var(--prep)">предлоги</b> &nbsp;|&nbsp;
     <span style="color:var(--time)">время</span> &nbsp;&nbsp;
     <b>+</b> утверждение &nbsp; <b>–</b> отрицание &nbsp; <b>?</b> вопрос &nbsp;&nbsp;
@@ -159,6 +162,7 @@ list.innerHTML = DATA.map(d => {
       <div class="ru">${d.ru}</div></div>
     <div class="exwrap"><span class="tag s">Present Simple</span><div class="ex">${d.s}</div></div>
     <div class="exwrap"><span class="tag c">Present Continuous</span><div class="ex">${d.c}</div></div>
+    <div class="exwrap"><span class="tag p">Past Simple</span><div class="ex">${d.p}</div></div>
   </div>`;
 }).join('');
 

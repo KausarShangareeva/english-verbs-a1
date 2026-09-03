@@ -10,8 +10,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 import core
-from core import (VERBS, build_rows, irregular, C_PS, C_PC, C_PREP,
-                  C_TIME, C_GREY, C_IRR)
+from core import (VERBS, build_rows, build_past, irregular, C_PS, C_PC,
+                  C_PAST, C_PREP, C_TIME, C_GREY, C_IRR)
 
 D = "/usr/share/fonts/truetype/dejavu/"
 pdfmetrics.registerFont(TTFont("DJ", D + "DejaVuSans.ttf"))
@@ -86,9 +86,9 @@ class Box(Flowable):
 
 st_verb = ParagraphStyle("verb", fontName="DJ-B", fontSize=9, leading=11.5,
                          textColor=colors.HexColor("#1A1A1A"))
-st_ru = ParagraphStyle("ru", fontName="DJ", fontSize=7.5, leading=10,
+st_ru = ParagraphStyle("ru", fontName="DJ", fontSize=7.1, leading=9.4,
                        textColor=colors.HexColor(C_GREY))
-st_ex = ParagraphStyle("ex", fontName="DJ", fontSize=7.4, leading=10.6,
+st_ex = ParagraphStyle("ex", fontName="DJ", fontSize=6.9, leading=9.8,
                        textColor=colors.HexColor("#212121"))
 st_head = ParagraphStyle("head", fontName="DJ-B", fontSize=8.5, leading=11,
                          textColor=colors.white)
@@ -103,14 +103,15 @@ st_cell = ParagraphStyle("cell", fontName="DJ", fontSize=7.5, leading=10,
                          alignment=1, textColor=colors.HexColor("#37474F"))
 st_cellb = ParagraphStyle("cellb", parent=st_cell, fontName="DJ-B")
 
-W = [15, 22, 92, 62]
+W = [15, 22, 86, 68]
 rest = AVAIL - sum(W)
-W += [rest * 0.48, rest * 0.52]
+W += [rest / 3.0] * 3
 
 head = [Paragraph("✓", st_head), Paragraph("#", st_head),
         Paragraph("VERB", st_head), Paragraph("ПЕРЕВОД", st_head),
         Paragraph('<font color="#A5D6A7">PRESENT SIMPLE</font>', st_head),
-        Paragraph('<font color="#E1BEE7">PRESENT CONTINUOUS</font>', st_head)]
+        Paragraph('<font color="#E1BEE7">PRESENT CONTINUOUS</font>', st_head),
+        Paragraph('<font color="#90CAF9">PAST SIMPLE</font>', st_head)]
 
 st_letter = ParagraphStyle("letter", fontName="DJ-B", fontSize=9, leading=11,
                            textColor=colors.HexColor("#607D8B"))
@@ -124,9 +125,10 @@ for i, v in enumerate(VERBS):
     if v[0][0] != cur:
         cur = v[0][0]
         dividers.append(len(rows))
-        rows.append([Paragraph(cur.upper(), st_letter), "", "", "", "", ""])
+        rows.append([Paragraph(cur.upper(), st_letter), "", "", "", "", "", ""])
         shade = False
     s, c = build_rows(i, v)
+    pa = build_past(i, v)
     if shade:
         zebra.append(len(rows))
     shade = not shade
@@ -140,7 +142,8 @@ for i, v in enumerate(VERBS):
     rows.append([Box(), Paragraph(str(i + 1), st_num),
                  Paragraph(vcell, st_verb), Paragraph(v[3], st_ru),
                  Paragraph("<br/>".join(s), st_ex),
-                 Paragraph("<br/>".join(c), st_ex)])
+                 Paragraph("<br/>".join(c), st_ex),
+                 Paragraph("<br/>".join(pa), st_ex)])
 
 style = [
     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#37474F")),
@@ -196,16 +199,17 @@ top.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
 
 legend = ('<font color="%s"><b>Present Simple</b></font> &nbsp;|&nbsp; '
           '<font color="%s"><b>Present Continuous</b></font> &nbsp;|&nbsp; '
+          '<font color="%s"><b>Past Simple</b></font> &nbsp;|&nbsp; '
           '<font color="%s"><b>предлоги</b></font> &nbsp;|&nbsp; '
           '<font color="%s">время</font> &nbsp;|&nbsp; '
           '<font color="%s">перевод</font> &nbsp;&nbsp; '
           '<b>+</b> утверждение &nbsp; <b>–</b> отрицание &nbsp; <b>?</b> вопрос'
           ' &nbsp;&nbsp; <font color="%s">\u25cf</font> неправильный глагол '
           '(V1 · V2 · V3)'
-          % (C_PS, C_PC, C_PREP, C_TIME, C_GREY, C_IRR))
+          % (C_PS, C_PC, C_PAST, C_PREP, C_TIME, C_GREY, C_IRR))
 
 story = [
-    Paragraph("200 глаголов A1 — Present Simple &amp; Present Continuous",
+    Paragraph("200 глаголов A1 — Present Simple, Present Continuous, Past Simple",
               st_title),
     Spacer(1, 3 * mm),
     Wheel(AVAIL),
@@ -227,14 +231,14 @@ def on_page(canvas, doc):
     canvas.setFillColor(colors.HexColor("#9E9E9E"))
     canvas.drawRightString(PAGE[0] - RM, 5 * mm, "%d" % doc.page)
     canvas.drawString(LM, 5 * mm,
-                      "200 verbs · Present Simple & Present Continuous · A1")
+                      "200 verbs · Present Simple / Continuous / Past Simple · A1")
     canvas.restoreState()
 
 
 doc = BaseDocTemplate("../200_verbs_present_A1.pdf",
                       pagesize=PAGE, leftMargin=LM, rightMargin=RM,
                       topMargin=TM, bottomMargin=BM,
-                      title="200 verbs - Present Simple & Continuous (A1)")
+                      title="200 verbs - Present Simple, Continuous, Past Simple (A1)")
 frame = Frame(LM, BM, AVAIL, PAGE[1] - TM - BM, id="f", leftPadding=0,
               rightPadding=0, topPadding=0, bottomPadding=0)
 doc.addPageTemplates([PageTemplate(id="all", frames=[frame], onPage=on_page)])
