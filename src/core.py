@@ -134,4 +134,48 @@ def build_rows(i, v):
 
     return simple, cont
 
+# ---------- irregular verbs ----------
+V3 = {
+    "be": "been", "become": "become", "begin": "begun", "break": "broken",
+    "bring": "brought", "build": "built", "buy": "bought", "catch": "caught",
+    "choose": "chosen", "come": "come", "cut": "cut", "do": "done",
+    "draw": "drawn", "drink": "drunk", "drive": "driven", "eat": "eaten",
+    "fall": "fallen", "feed": "fed", "feel": "felt", "find": "found",
+    "fly": "flown", "forget": "forgotten", "get": "got", "give": "given",
+    "go": "gone", "grow": "grown", "hang": "hung", "have": "had",
+    "hear": "heard", "hit": "hit", "hold": "held", "hurt": "hurt",
+    "keep": "kept", "know": "known", "leave": "left", "lend": "lent",
+    "let": "let", "lie": "lain", "lose": "lost", "make": "made",
+    "meet": "met", "pay": "paid", "put": "put", "read": "read",
+    "ride": "ridden", "ring": "rung", "run": "run", "say": "said",
+    "see": "seen", "sell": "sold", "send": "sent", "set": "set",
+    "sing": "sung", "sit": "sat", "sleep": "slept", "speak": "spoken",
+    "spend": "spent", "stand": "stood", "swim": "swum", "take": "taken",
+    "teach": "taught", "tell": "told", "think": "thought", "throw": "thrown",
+    "understand": "understood", "wake": "woken", "wear": "worn",
+    "win": "won", "write": "written",
+}
+C_IRR = "#E08A2E"   # marker colour for irregular verbs
 
+
+def regular_past(v):
+    if v.endswith("e"):
+        return v + "d"
+    if v.endswith("y") and len(v) > 1 and v[-2] not in "aeiou":
+        return v[:-1] + "ied"
+    groups = len(re.findall(r"[aeiouy]+", v))
+    if (len(v) >= 3 and v[-1] not in "wxy" and v[-1] not in VOW
+            and v[-2] in VOW and v[-3] not in VOW and groups == 1):
+        return v + v[-1] + "ed"
+    return v + "ed"
+
+
+def irregular(v):
+    """('went', 'gone') for irregular verbs, None for regular ones."""
+    verb, past = v[0], v[1]
+    if past == regular_past(verb) or verb not in V3:
+        return None
+    return past, V3[verb]
+
+
+IRREGULARS = [v[0] for v in VERBS if irregular(v)]

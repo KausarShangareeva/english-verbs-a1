@@ -10,7 +10,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 import core
-from core import VERBS, build_rows, C_PS, C_PC, C_PREP, C_TIME, C_GREY
+from core import (VERBS, build_rows, irregular, C_PS, C_PC, C_PREP,
+                  C_TIME, C_GREY, C_IRR)
 
 D = "/usr/share/fonts/truetype/dejavu/"
 pdfmetrics.registerFont(TTFont("DJ", D + "DejaVuSans.ttf"))
@@ -102,7 +103,7 @@ st_cell = ParagraphStyle("cell", fontName="DJ", fontSize=7.5, leading=10,
                          alignment=1, textColor=colors.HexColor("#37474F"))
 st_cellb = ParagraphStyle("cellb", parent=st_cell, fontName="DJ-B")
 
-W = [15, 17, 60, 76]
+W = [15, 22, 92, 62]
 rest = AVAIL - sum(W)
 W += [rest * 0.48, rest * 0.52]
 
@@ -129,8 +130,15 @@ for i, v in enumerate(VERBS):
     if shade:
         zebra.append(len(rows))
     shade = not shade
+    irr = irregular(v)
+    if irr:
+        vcell = ('<font color="%s">\u25cf</font> %s<br/>'
+                 '<font face="DJ" size="6" color="#B0B0B0">%s · %s · %s</font>'
+                 % (C_IRR, v[0], v[0], irr[0], irr[1]))
+    else:
+        vcell = v[0]
     rows.append([Box(), Paragraph(str(i + 1), st_num),
-                 Paragraph(v[0], st_verb), Paragraph(v[3], st_ru),
+                 Paragraph(vcell, st_verb), Paragraph(v[3], st_ru),
                  Paragraph("<br/>".join(s), st_ex),
                  Paragraph("<br/>".join(c), st_ex)])
 
@@ -192,7 +200,9 @@ legend = ('<font color="%s"><b>Present Simple</b></font> &nbsp;|&nbsp; '
           '<font color="%s">время</font> &nbsp;|&nbsp; '
           '<font color="%s">перевод</font> &nbsp;&nbsp; '
           '<b>+</b> утверждение &nbsp; <b>–</b> отрицание &nbsp; <b>?</b> вопрос'
-          % (C_PS, C_PC, C_PREP, C_TIME, C_GREY))
+          ' &nbsp;&nbsp; <font color="%s">\u25cf</font> неправильный глагол '
+          '(V1 · V2 · V3)'
+          % (C_PS, C_PC, C_PREP, C_TIME, C_GREY, C_IRR))
 
 story = [
     Paragraph("200 глаголов A1 — Present Simple &amp; Present Continuous",

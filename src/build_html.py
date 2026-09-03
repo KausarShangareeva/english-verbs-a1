@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import io, json
-from core import VERBS, build_rows
+from core import VERBS, build_rows, irregular
 
 def fix(t):
     for m in ("+", "\u2013", "?"):
@@ -12,7 +12,9 @@ def fix(t):
 cards = []
 for i, v in enumerate(VERBS):
     s, c = build_rows(i, v)
+    irr = irregular(v)
     cards.append({"n": i + 1, "v": v[0], "ru": v[3],
+                  "irr": ("%s · %s · %s" % (v[0], irr[0], irr[1])) if irr else "",
                   "s": fix("<br>".join(s)), "c": fix("<br>".join(c))})
 
 DATA = json.dumps(cards, ensure_ascii=False)
@@ -67,7 +69,7 @@ main{max-width:1200px;margin:12px auto 40px;padding:0 12px}
 .ltr{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;
   color:#78909C;margin:10px 0 4px 4px;letter-spacing:1px}
 .legend{font-size:10.5px;color:var(--grey);margin:0 0 8px;text-align:center}
-.row{display:grid;grid-template-columns:26px 104px 1fr 1fr;gap:10px;
+.row{display:grid;grid-template-columns:26px 122px 1fr 1fr;gap:10px;
   background:var(--card);border:1px solid var(--line);border-radius:9px;
   padding:6px 10px;margin-bottom:5px;align-items:start}
 .row.done{background:var(--mint);border-color:#CFE4D8}
@@ -75,6 +77,9 @@ main{max-width:1200px;margin:12px auto 40px;padding:0 12px}
 .cb{width:16px;height:16px;accent-color:#1B7F3B;cursor:pointer;margin-top:1px}
 .num{font-size:9px;color:#CBD3D6;margin-top:1px}
 .verb{font-weight:700;font-size:13.5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:#E08A2E;margin-right:5px;vertical-align:middle}
+.forms{font-size:9.5px;color:#B4BCBF;line-height:1.3;margin:1px 0 1px 12px}
 .ru{font-size:10.5px;color:var(--grey);line-height:1.3}
 .ex{font-size:11.5px;line-height:1.5}
 .mk{color:#BDBDBD;font-weight:700;font-size:10px;margin-right:4px}
@@ -127,7 +132,8 @@ main{max-width:1200px;margin:12px auto 40px;padding:0 12px}
     <b style="color:var(--pc)">Present Continuous</b> &nbsp;|&nbsp;
     <b style="color:var(--prep)">предлоги</b> &nbsp;|&nbsp;
     <span style="color:var(--time)">время</span> &nbsp;&nbsp;
-    <b>+</b> утверждение &nbsp; <b>–</b> отрицание &nbsp; <b>?</b> вопрос
+    <b>+</b> утверждение &nbsp; <b>–</b> отрицание &nbsp; <b>?</b> вопрос &nbsp;&nbsp;
+    <i class="dot"></i> неправильный глагол (V1 · V2 · V3)
   </div>
   <div id="list"></div>
 </main>
@@ -148,7 +154,9 @@ list.innerHTML = DATA.map(d => {
   return head + `
   <div class="row" id="row${d.n}">
     <div><input type="checkbox" class="cb" data-n="${d.n}"><div class="num">${d.n}</div></div>
-    <div><div class="verb">${d.v}</div><div class="ru">${d.ru}</div></div>
+    <div><div class="verb">${d.irr ? '<i class="dot"></i>' : ''}${d.v}</div>
+      ${d.irr ? `<div class="forms">${d.irr}</div>` : ''}
+      <div class="ru">${d.ru}</div></div>
     <div class="exwrap"><span class="tag s">Present Simple</span><div class="ex">${d.s}</div></div>
     <div class="exwrap"><span class="tag c">Present Continuous</span><div class="ex">${d.c}</div></div>
   </div>`;
