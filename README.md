@@ -47,7 +47,7 @@
 ## 📁 Project Structure
 
 ```
-English-for-Maysara/
+english-verbs-a1/
 ├── index.html                  # Interactive tracker
 ├── 200_verbs_tracker.html      # The same tracker as a separate file
 ├── 200_verbs_present_A1.pdf    # Version for printing
@@ -61,8 +61,8 @@ English-for-Maysara/
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/KausarShangareeva/English-for-Maysara.git
-cd English-for-Maysara
+git clone https://github.com/KausarShangareeva/english-verbs-a1.git
+cd english-verbs-a1
 ```
 
 **2. Open the tracker**
